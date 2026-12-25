@@ -1,11 +1,16 @@
 package com.schwab.course.registration.controller;
 
+import com.schwab.course.registration.dto.DropEnrollmentResponse;
 import com.schwab.course.registration.dto.EnrollemntResponse;
 import com.schwab.course.registration.dto.EnrollmentRequest;
+import com.schwab.course.registration.entity.Enrollment;
+import com.schwab.course.registration.entity.WaitListEntry;
 import com.schwab.course.registration.service.CourseRegistrationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -23,21 +28,24 @@ public class CourseRegistrationController {
     }
 
     @DeleteMapping("/enrollments/{learnerId}")
-    public ResponseEntity<?> dropEnrollment(
+    public ResponseEntity<DropEnrollmentResponse> dropEnrollment(
             @PathVariable Long learnerId) {
 
-        return ResponseEntity.status(501).build();
+        return ResponseEntity.ok(
+                courseRegistrationService.dropEnrollment(learnerId));
     }
 
     @GetMapping("/enrollments")
-    public ResponseEntity<?> getEnrollments() {
+    public ResponseEntity<List<Enrollment>> getEnrollments() {
 
-        return ResponseEntity.status(501).build();
+        return ResponseEntity.ok(
+                courseRegistrationService.getEnrollments());
     }
 
     @GetMapping("/waitlist")
-    public ResponseEntity<?> getWaitlistedEnrollments() {
+    public ResponseEntity<List<WaitListEntry>> getWaitlistedEnrollments() {
 
-        return ResponseEntity.status(501).build();
+        return ResponseEntity.ok(
+                courseRegistrationService.getWaitlistedEnrollments());
     }
 }
