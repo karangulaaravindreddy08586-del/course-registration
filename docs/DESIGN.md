@@ -1,0 +1,1 @@
+Controller ---> EnrollmentService (EnrollmentRepository, WaitlistRepository, PrerequisiteValidator)---> In-Memory Storage
