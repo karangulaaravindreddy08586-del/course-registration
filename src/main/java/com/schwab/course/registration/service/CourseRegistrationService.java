@@ -1,5 +1,6 @@
 package com.schwab.course.registration.service;
 
+import com.schwab.course.registration.dto.DropEnrollmentResponse;
 import com.schwab.course.registration.dto.EnrollemntResponse;
 import com.schwab.course.registration.dto.EnrollmentRequest;
 import com.schwab.course.registration.entity.Enrollment;
@@ -12,6 +13,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -139,6 +141,64 @@ public class CourseRegistrationService {
         return completedPrerequisites != null
                 && completedPrerequisites.containsAll(
                 REQUIRED_PREREQUISITES);
+    }
+
+    public synchronized DropEnrollmentResponse dropEnrollment(
+            Long learnerId) {
+
+        if (!isAlreadyEnrolled(learnerId)) {
+            throw new IllegalArgumentException(
+                    "Learner is not enrolled: " + learnerId);
+        }
+
+        enrollmentRepository.deleteByLearnerId(learnerId);
+
+        Long promotedLearnerId = promoteNextEligibleLearner();
+
+        return new DropEnrollmentResponse(
+                learnerId,
+                promotedLearnerId,
+                "Enrollment dropped successfully");
+    }
+
+    private Long promoteNextEligibleLearner() {
+
+        if (!isSeatAvailable()) {
+            return null;
+        }
+
+        for (WaitListEntry entry :
+                waitListRepository.findAllWaiting()) {
+
+            if (!isEligible(entry.getCompletedPrerequisites())) {
+
+                waitListRepository.updateStatus(
+                        entry.getWaitListEntryId(),
+                        WaitListStatus.SKIPPED);
+
+                continue;
+            }
+
+            createEnrollment(entry.getLearner());
+
+            waitListRepository.updateStatus(
+                    entry.getWaitListEntryId(),
+                    WaitListStatus.PROMOTED);
+
+            return entry.getLearner().getLearnerId();
+        }
+
+        return null;
+    }
+
+    public synchronized List<Enrollment> getEnrollments() {
+
+        return enrollmentRepository.findAll();
+    }
+
+    public synchronized List<WaitListEntry> getWaitlistedEnrollments() {
+
+        return waitListRepository.findAllWaiting();
     }
 
 
