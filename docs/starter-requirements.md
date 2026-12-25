@@ -18,3 +18,9 @@ Non-Functional Requirements
 - 
 - Loggers
 - Return errors in case of any issue.
+
+Limitations
+-
+- Data is lost when application is restarted as its in-memory
+- Only single course is supported so far, need to extend code for suppporting multiple courses.
+- 

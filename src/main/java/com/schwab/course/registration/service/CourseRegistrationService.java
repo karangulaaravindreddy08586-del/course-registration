@@ -7,6 +7,7 @@ import com.schwab.course.registration.entity.Enrollment;
 import com.schwab.course.registration.entity.Learner;
 import com.schwab.course.registration.entity.WaitListEntry;
 import com.schwab.course.registration.enums.WaitListStatus;
+import com.schwab.course.registration.exception.EnrollmentNotFoundException;
 import com.schwab.course.registration.repository.EnrollmentRepository;
 import com.schwab.course.registration.repository.WaitListRepository;
 import lombok.AllArgsConstructor;
@@ -45,13 +46,13 @@ public class CourseRegistrationService {
         Long learnerId = request.getLearnerId();
 
         if (isAlreadyEnrolled(learnerId)) {
-            throw new IllegalStateException(
-                    "Learner is already enrolled");
+            throw new EnrollmentNotFoundException(
+                    "Learner is already enrolled " +learnerId);
         }
 
         if (isAlreadyWaitlisted(learnerId)) {
-            throw new IllegalStateException(
-                    "Learner is already waitlisted");
+            throw new EnrollmentNotFoundException(
+                    "Learner is already waitlisted " +learnerId);
         }
 
         Learner learner = new Learner();
